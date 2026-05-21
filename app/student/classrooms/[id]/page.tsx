@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ClassroomChat from "@/components/ClassroomChat";
 import ClassroomAnnouncements from "@/components/ClassroomAnnouncements";
+import ClassroomQuizzes from "@/components/ClassroomQuizzes";
 
 type Student = {
   studentId: string;
@@ -183,6 +184,14 @@ export default function StudentClassroomDetailsPage() {
           <div className="mb-8">
             <ClassroomAnnouncements
               classroomId={classroom._id}
+              role="student"
+            />
+          </div>
+
+          <div className="mb-8">
+            <ClassroomQuizzes
+              classroomId={classroom._id}
+              classroomName={classroom.name}
               role="student"
             />
           </div>

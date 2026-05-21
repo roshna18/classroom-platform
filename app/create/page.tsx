@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 type QuestionType = "single" | "multiple" | "short" | "long";
@@ -32,6 +32,10 @@ function createEmptyQuestion(): Question {
 
 export default function CreateQuizPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const classroomId = searchParams.get("classroomId") || "";
+  const classroomName = searchParams.get("classroomName") || "";
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -275,6 +279,8 @@ export default function CreateQuizPage() {
       description: description.trim(),
       totalMarks,
       questions: cleanedQuestions,
+      classroomId,
+      classroomName,
     };
 
     setLoading(true);
@@ -298,7 +304,13 @@ export default function CreateQuizPage() {
 
       if (res.ok) {
         alert("Quiz created successfully");
-        router.push("/quizzes");
+
+        if (classroomId) {
+          router.push(`/teacher/classrooms/${classroomId}`);
+        } else {
+          router.push("/quizzes");
+        }
+
         router.refresh();
       } else {
         alert(data.message || "Failed to create quiz");
@@ -346,6 +358,22 @@ export default function CreateQuizPage() {
               </div>
             </div>
           </div>
+
+          {classroomId && (
+            <section className="card-premium p-6 md:p-8 rounded-[2rem] mb-8">
+              <p className="text-[#6f1d2f] uppercase tracking-[0.22em] text-xs font-black mb-2">
+                Classroom Quiz
+              </p>
+
+              <h2 className="text-3xl font-black">
+                Creating quiz for {classroomName || "this classroom"}
+              </h2>
+
+              <p className="text-[#5c4b51] mt-2">
+                This quiz will appear inside the classroom for joined students.
+              </p>
+            </section>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-8">
             <section className="card-premium p-6 md:p-8 rounded-[2rem]">

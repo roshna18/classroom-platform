@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ClassroomChat from "@/components/ClassroomChat";
 import ClassroomAnnouncements from "@/components/ClassroomAnnouncements";
+import ClassroomQuizzes from "@/components/ClassroomQuizzes";
 
 type ClassroomStudent = {
   studentId?: string;
@@ -150,6 +151,10 @@ export default function TeacherClassroomDetailsPage() {
   const classroomCode = classroom.classroomCode || "";
   const studentCount = classroom.students?.length || 0;
 
+  const createQuizHref = `/create?classroomId=${encodeURIComponent(
+    classroom._id
+  )}&classroomName=${encodeURIComponent(classroom.name)}`;
+
   return (
     <ProtectedRoute allowedRoles={["teacher"]}>
       <main className="min-h-screen soft-grid px-6 py-10">
@@ -217,7 +222,7 @@ export default function TeacherClassroomDetailsPage() {
 
           <section className="grid md:grid-cols-3 gap-6 mb-8">
             <Link
-              href="/create"
+              href={createQuizHref}
               className="card-premium p-8 rounded-[2rem] hover:-translate-y-1 transition"
             >
               <div className="h-12 w-12 rounded-2xl bg-[#6f1d2f] text-white grid place-items-center font-black mb-5">
@@ -266,13 +271,21 @@ export default function TeacherClassroomDetailsPage() {
           </section>
 
           <div className="mb-8">
-  <ClassroomAnnouncements
-    classroomId={classroom._id}
-    role="teacher"
-  />
-</div>
+            <ClassroomAnnouncements
+              classroomId={classroom._id}
+              role="teacher"
+            />
+          </div>
 
-<ClassroomChat classroomId={classroom._id} />
+          <div className="mb-8">
+            <ClassroomQuizzes
+              classroomId={classroom._id}
+              classroomName={classroom.name}
+              role="teacher"
+            />
+          </div>
+
+          <ClassroomChat classroomId={classroom._id} />
         </section>
       </main>
     </ProtectedRoute>

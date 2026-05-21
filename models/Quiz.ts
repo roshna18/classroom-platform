@@ -45,6 +45,7 @@ const QuizSchema = new Schema(
 
     description: {
       type: String,
+      default: "",
     },
 
     joinCode: {
@@ -59,8 +60,24 @@ const QuizSchema = new Schema(
     },
 
     createdBy: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
+      type: String,
+      default: "",
+    },
+
+    createdByName: {
+      type: String,
+      default: "",
+    },
+
+    classroomId: {
+      type: String,
+      default: "",
+      index: true,
+    },
+
+    classroomName: {
+      type: String,
+      default: "",
     },
 
     questions: [QuestionSchema],
@@ -68,10 +85,6 @@ const QuizSchema = new Schema(
   { timestamps: true }
 );
 
-if (models.Quiz) {
-  delete models.Quiz;
-}
-
-const Quiz = model("Quiz", QuizSchema);
+const Quiz = models.Quiz || model("Quiz", QuizSchema);
 
 export default Quiz;

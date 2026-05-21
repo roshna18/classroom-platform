@@ -5,11 +5,17 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
 type TokenPayload = {
-  userId: string;
-  name: string;
-  email: string;
+  userId?: string;
+  id?: string;
+  _id?: string;
+  name?: string;
+  email?: string;
   role: "teacher" | "student";
 };
+
+function getUserId(user: TokenPayload) {
+  return user.userId || user.id || user._id || "";
+}
 
 async function getCurrentUser() {
   const cookieStore = await cookies();
@@ -31,6 +37,19 @@ async function getCurrentUser() {
 
 function generateJoinCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+async function createUniqueJoinCode() {
+  let joinCode = generateJoinCode();
+
+  let existingQuiz = await Quiz.findOne({ joinCode });
+
+  while (existingQuiz) {
+    joinCode = generateJoinCode();
+    existingQuiz = await Quiz.findOne({ joinCode });
+  }
+
+  return joinCode;
 }
 
 export async function GET() {
@@ -67,21 +86,43 @@ export async function POST(req: Request) {
       );
     }
 
-    const data = await req.json();
+    const userId = getUserId(user);
 
-    let joinCode = generateJoinCode();
-
-    let existingQuiz = await Quiz.findOne({ joinCode });
-
-    while (existingQuiz) {
-      joinCode = generateJoinCode();
-      existingQuiz = await Quiz.findOne({ joinCode });
+    if (!userId) {
+      return NextResponse.json(
+        { message: "Invalid user session" },
+        { status: 401 }
+      );
     }
 
+    const data = await req.json();
+
+    if (!data.title || !data.title.trim()) {
+      return NextResponse.json(
+        { message: "Quiz title is required" },
+        { status: 400 }
+      );
+    }
+
+    if (!Array.isArray(data.questions) || data.questions.length === 0) {
+      return NextResponse.json(
+        { message: "At least one question is required" },
+        { status: 400 }
+      );
+    }
+
+    const joinCode = await createUniqueJoinCode();
+
     const quiz = await Quiz.create({
-      ...data,
+      title: data.title.trim(),
+      description: data.description?.trim() || "",
+      totalMarks: Number(data.totalMarks || 0),
+      questions: data.questions,
+      classroomId: data.classroomId || "",
+      classroomName: data.classroomName || "",
       joinCode,
-      createdBy: user.userId,
+      createdBy: userId,
+      createdByName: user.name || "",
     });
 
     return NextResponse.json(
