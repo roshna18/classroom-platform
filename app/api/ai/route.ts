@@ -40,100 +40,131 @@ async function getCurrentUser() {
   }
 }
 
+function getUserId(user: TokenPayload) {
+  return user.userId || user.id || user._id || "";
+}
+
+function getGeminiErrorStatus(error: unknown) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error
+  ) {
+    return Number((error as { status?: number }).status);
+  }
+
+  return 0;
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 function buildPrompt(role: UserRole, toolType: string, prompt: string) {
+  const shortPrompt = prompt.slice(0, 2500);
+
   if (role === "student" && toolType === "doubt") {
     return `
-You are a friendly AI tutor for school students.
-
-Rules:
-- Explain clearly and simply.
-- Do not just give the final answer.
-- Teach step by step.
-- Use examples if helpful.
-- Keep the tone encouraging.
+You are a helpful tutor. Answer briefly but clearly.
+Use simple steps and one example if needed.
+Do not write a very long answer.
 
 Student doubt:
-${prompt}
+${shortPrompt}
 `;
   }
 
   if (role === "student" && toolType === "explain") {
     return `
-You are a friendly AI tutor for school students.
+Explain this topic simply.
 
-Explain this lesson/topic in a beginner-friendly way.
+Use:
+- short explanation
+- key points
+- one example
+- quick summary
 
-Include:
-- Simple explanation
-- Important key points
-- One easy example
-- Quick revision summary
-
-Lesson/topic:
-${prompt}
+Topic:
+${shortPrompt}
 `;
   }
 
   if (role === "student" && toolType === "flashcards") {
     return `
-Create useful study flashcards from this lesson.
+Create 5 short revision flashcards only.
 
-Return in this exact format:
-
+Format:
 1. Q: ...
    A: ...
 
-2. Q: ...
-   A: ...
-
-Make the questions clear and useful for revision.
-
 Lesson:
-${prompt}
+${shortPrompt}
 `;
   }
 
   if (role === "teacher" && toolType === "question-generator") {
     return `
-You are helping a teacher generate quiz questions.
+Create a small classroom quiz.
 
-Create questions from the lesson below.
+Include only:
+- 3 MCQs
+- 2 short answer questions
+- answers
+- marks
 
-Include:
-- 5 single correct MCQs
-- 3 multiple correct MCQs
-- 3 short answer questions
-- 2 long answer questions
-- marks for each question
-- correct answers
-- keep questions classroom-friendly
-
-Lesson/topic:
-${prompt}
+Topic:
+${shortPrompt}
 `;
   }
 
   if (role === "teacher" && toolType === "summary") {
     return `
-Create a classroom-friendly lesson summary.
+Create a short lesson summary.
 
 Include:
 - key points
 - simple explanation
-- examples
-- revision notes
-- possible quiz questions
+- 2 possible quiz questions
 
 Content:
-${prompt}
+${shortPrompt}
 `;
   }
 
   return `
-Help with the following educational task in a clear and useful way:
+Answer this educational request briefly and clearly:
 
-${prompt}
+${shortPrompt}
 `;
+}
+
+async function generateLightweightResponse(
+  genAI: GoogleGenerativeAI,
+  promptText: string
+) {
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.0-flash-lite",
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 700,
+    },
+  });
+
+  try {
+    const result = await model.generateContent(promptText);
+    return result.response.text();
+  } catch (error) {
+    const status = getGeminiErrorStatus(error);
+
+    if (status === 503 || status === 429) {
+      await sleep(20000);
+
+      const retryResult = await model.generateContent(promptText);
+      return retryResult.response.text();
+    }
+
+    throw error;
+  }
 }
 
 export async function POST(req: Request) {
@@ -143,7 +174,10 @@ export async function POST(req: Request) {
     const user = await getCurrentUser();
 
     if (!user) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { message: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
     const body: AiRequestBody = await req.json();
@@ -196,21 +230,14 @@ export async function POST(req: Request) {
       );
     }
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-    });
-
     const finalPrompt = buildPrompt(user.role, toolType, prompt);
 
-    const result = await model.generateContent(finalPrompt);
-    const response = result.response.text();
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-    const userId = user.userId || user.id || user._id || "";
+    const response = await generateLightweightResponse(genAI, finalPrompt);
 
     await AiHistory.create({
-      userId,
+      userId: getUserId(user),
       userName: user.name,
       role: user.role,
       classroomId,
@@ -226,8 +253,33 @@ export async function POST(req: Request) {
   } catch (error) {
     console.log("AI ERROR:", error);
 
+    const status = getGeminiErrorStatus(error);
+
+    if (status === 429) {
+      return NextResponse.json(
+        {
+          message:
+            "AI quota is currently exhausted. Please wait and try again later, or use a Gemini key from a project with available quota.",
+        },
+        { status: 429 }
+      );
+    }
+
+    if (status === 503) {
+      return NextResponse.json(
+        {
+          message:
+            "AI is temporarily busy. Please try again in a few seconds.",
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json(
-      { message: "Failed to generate AI response" },
+      {
+        message:
+          "AI could not generate a response right now. Please try again.",
+      },
       { status: 500 }
     );
   }

@@ -10,6 +10,7 @@ import ClassroomQuizzes from "@/components/ClassroomQuizzes";
 import ClassroomResults from "@/components/ClassroomResults";
 import ClassroomMaterials from "@/components/ClassroomMaterials";
 import ClassroomAIHelper from "@/components/ClassroomAIHelper";
+import ClassroomAttendance from "@/components/ClassroomAttendance";
 
 type ClassroomStudent = {
   studentId?: string;
@@ -274,6 +275,14 @@ export default function TeacherClassroomDetailsPage() {
           </section>
 
           <div className="mb-8">
+            <ClassroomAttendance
+              classroomId={classroom._id}
+              classroomName={classroom.name}
+              students={classroom.students || []}
+            />
+          </div>
+
+          <div className="mb-8">
             <ClassroomAnnouncements
               classroomId={classroom._id}
               role="teacher"
@@ -287,9 +296,11 @@ export default function TeacherClassroomDetailsPage() {
               role="teacher"
             />
           </div>
+
           <div className="mb-8">
             <ClassroomMaterials classroomId={classroom._id} role="teacher" />
           </div>
+
           <div className="mb-8">
             <ClassroomAIHelper
               classroomName={classroom.name}
@@ -297,8 +308,9 @@ export default function TeacherClassroomDetailsPage() {
               role="teacher"
             />
           </div>
+
           <div className="mb-8">
-              <ClassroomResults classroomId={classroom._id} role="teacher" />
+            <ClassroomResults classroomId={classroom._id} role="teacher" />
           </div>
 
           <ClassroomChat classroomId={classroom._id} />

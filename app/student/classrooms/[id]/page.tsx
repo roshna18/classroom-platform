@@ -10,6 +10,7 @@ import ClassroomQuizzes from "@/components/ClassroomQuizzes";
 import ClassroomResults from "@/components/ClassroomResults";
 import ClassroomMaterials from "@/components/ClassroomMaterials";
 import ClassroomAIHelper from "@/components/ClassroomAIHelper";
+import StudentAttendanceSummary from "@/components/StudentAttendanceSummary";
 
 type Student = {
   studentId: string;
@@ -211,8 +212,10 @@ export default function StudentClassroomDetailsPage() {
           <div className="mb-8">
             <ClassroomResults classroomId={classroom._id} role="student" />
           </div>
-
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
+          <div className="mb-8">
+          <StudentAttendanceSummary classroomId={classroom._id} />
+        </div>
+            <div className="grid lg:grid-cols-2 gap-6 mb-8">
             <section className="card-premium rounded-[2rem] p-8">
               <h2 className="text-4xl font-black mb-4">Classroom Space</h2>
 
