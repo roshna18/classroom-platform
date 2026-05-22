@@ -8,6 +8,7 @@ import ClassroomChat from "@/components/ClassroomChat";
 import ClassroomAnnouncements from "@/components/ClassroomAnnouncements";
 import ClassroomQuizzes from "@/components/ClassroomQuizzes";
 import ClassroomResults from "@/components/ClassroomResults";
+import ClassroomMaterials from "@/components/ClassroomMaterials";
 
 type Student = {
   studentId: string;
@@ -195,6 +196,9 @@ export default function StudentClassroomDetailsPage() {
               classroomName={classroom.name}
               role="student"
             />
+          </div>
+          <div className="mb-8">
+            <ClassroomMaterials classroomId={classroom._id} role="student" />
           </div>
           <div className="mb-8">
             <ClassroomResults classroomId={classroom._id} role="student" />
