@@ -5,11 +5,17 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
 type TokenPayload = {
-  userId: string;
-  name: string;
-  email: string;
+  userId?: string;
+  id?: string;
+  _id?: string;
+  name?: string;
+  email?: string;
   role: "teacher" | "student";
 };
+
+function getUserId(user: TokenPayload) {
+  return user.userId || user.id || user._id || "";
+}
 
 async function getCurrentUser() {
   const cookieStore = await cookies();
@@ -42,12 +48,21 @@ export async function GET() {
       );
     }
 
+    const userId = getUserId(user);
+
+    if (!userId) {
+      return NextResponse.json(
+        { message: "Invalid user session" },
+        { status: 401 }
+      );
+    }
+
     let results;
 
     if (user.role === "teacher") {
       results = await Result.find().sort({ createdAt: -1 });
     } else {
-      results = await Result.find({ studentId: user.userId }).sort({
+      results = await Result.find({ studentId: userId }).sort({
         createdAt: -1,
       });
     }
@@ -80,13 +95,55 @@ export async function POST(req: Request) {
       );
     }
 
+    if (user.role !== "student") {
+      return NextResponse.json(
+        { message: "Only students can submit quiz results" },
+        { status: 403 }
+      );
+    }
+
+    const userId = getUserId(user);
+
+    if (!userId) {
+      return NextResponse.json(
+        { message: "Invalid user session" },
+        { status: 401 }
+      );
+    }
+
     const data = await req.json();
 
+    if (!data.quizId) {
+      return NextResponse.json(
+        { message: "Quiz id is required" },
+        { status: 400 }
+      );
+    }
+
+    const existingResult = await Result.findOne({
+      quizId: data.quizId,
+      studentId: userId,
+    });
+
+    if (existingResult) {
+      return NextResponse.json(
+        { message: "You have already submitted this quiz" },
+        { status: 409 }
+      );
+    }
+
     const result = await Result.create({
-      ...data,
-      studentId: user.userId,
-      studentName: user.name,
-      studentEmail: user.email,
+      quizId: data.quizId,
+      quizTitle: data.quizTitle || "Untitled Quiz",
+      classroomId: data.classroomId || "",
+      classroomName: data.classroomName || "",
+      score: Number(data.score || 0),
+      totalMarks: Number(data.totalMarks || 0),
+      totalQuestions: Number(data.totalQuestions || 0),
+      answers: Array.isArray(data.answers) ? data.answers : [],
+      studentId: userId,
+      studentName: user.name || "",
+      studentEmail: user.email || "",
       status: "pending",
     });
 

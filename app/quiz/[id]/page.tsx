@@ -21,6 +21,8 @@ type Quiz = {
   title: string;
   description?: string;
   totalMarks?: number;
+  classroomId?: string;
+  classroomName?: string;
   questions: Question[];
 };
 
@@ -278,13 +280,15 @@ useEffect(() => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          quizId: quiz._id,
-          quizTitle: quiz.title,
-          score: totalScore,
-          totalMarks,
-          totalQuestions: quiz.questions.length,
-          answers: checkedAnswers,
-        }),
+      quizId: quiz._id,
+      quizTitle: quiz.title,
+      classroomId: quiz.classroomId || "",
+      classroomName: quiz.classroomName || "",
+      score: totalScore,
+      totalMarks,
+      totalQuestions: quiz.questions.length,
+      answers: checkedAnswers,
+    }),
       });
 
       const data = await res.json();

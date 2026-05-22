@@ -7,6 +7,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ClassroomChat from "@/components/ClassroomChat";
 import ClassroomAnnouncements from "@/components/ClassroomAnnouncements";
 import ClassroomQuizzes from "@/components/ClassroomQuizzes";
+import ClassroomResults from "@/components/ClassroomResults";
 
 type ClassroomStudent = {
   studentId?: string;
@@ -283,6 +284,9 @@ export default function TeacherClassroomDetailsPage() {
               classroomName={classroom.name}
               role="teacher"
             />
+          </div>
+          <div className="mb-8">
+              <ClassroomResults classroomId={classroom._id} role="teacher" />
           </div>
 
           <ClassroomChat classroomId={classroom._id} />

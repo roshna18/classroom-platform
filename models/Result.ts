@@ -5,10 +5,12 @@ const AnswerSchema = new Schema({
     type: String,
     required: true,
   },
+
   questionText: {
-  type: String,
-  default: "",
+    type: String,
+    default: "",
   },
+
   questionType: {
     type: String,
     enum: ["single", "multiple", "short", "long"],
@@ -57,6 +59,7 @@ const ResultSchema = new Schema(
     quizId: {
       type: String,
       required: true,
+      index: true,
     },
 
     quizTitle: {
@@ -64,18 +67,31 @@ const ResultSchema = new Schema(
       required: true,
     },
 
+    classroomId: {
+      type: String,
+      default: "",
+      index: true,
+    },
+
+    classroomName: {
+      type: String,
+      default: "",
+    },
+
     studentId: {
       type: String,
       default: "",
+      index: true,
     },
 
     studentName: {
       type: String,
       default: "",
     },
+
     studentEmail: {
-    type: String,
-    default: "",
+      type: String,
+      default: "",
     },
 
     score: {
@@ -104,10 +120,6 @@ const ResultSchema = new Schema(
   { timestamps: true }
 );
 
-if (models.Result) {
-  delete models.Result;
-}
-
-const Result = model("Result", ResultSchema);
+const Result = models.Result || model("Result", ResultSchema);
 
 export default Result;
