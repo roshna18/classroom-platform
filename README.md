@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Classroom Platform
 
-## Getting Started
+A full-stack classroom management platform built with **Next.js, TypeScript, MongoDB, Tailwind CSS, JWT authentication, and Gemini AI**.
 
-First, run the development server:
+The platform supports two roles: **Teacher** and **Student**. Teachers can create classrooms, manage students, post announcements, share materials, mark attendance, create quizzes, grade results, and use AI tools. Students can join classrooms, chat, view materials, take quizzes, track attendance, view results, and use AI doubt support.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Screenshots
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Dashboard
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+![Screenshot 1](public/readme-assets/pic1.png)
 
-## Learn More
+### Teacher Dashboard
 
-To learn more about Next.js, take a look at the following resources:
+![Screenshot 2](public/readme-assets/pic2.png)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Student  Dashboard
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+![Screenshot 3](public/readme-assets/pic3.png)
 
-## Deploy on Vercel
+### Classroom 
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+![Screenshot 4](public/readme-assets/pic4.png)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Features
+
+- Teacher and student authentication
+- Role-based protected routes
+- Classroom creation with unique classroom codes
+- Student classroom joining system
+- Classroom chat
+- Teacher announcements
+- Study material sharing
+- Attendance marking and student attendance summary
+- Quiz creation and classroom-wise quiz access
+- Quiz submission, grading, and feedback
+- Student results dashboard
+- AI assistant for doubts, summaries, and question generation
+- MongoDB-based persistent storage
+
+---
+
+## Tech Stack
+
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Next.js API Routes
+- **Database:** MongoDB, Mongoose
+- **Authentication:** JWT, cookies
+- **AI:** Google Gemini API
+- **Version Control:** Git and GitHub
+
+---
+
